@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>House Price Prediction</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="card">
+
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="theme-toggle">🌙</button>
+
+        <h1>🏠 House Price Prediction</h1>
+        <p class="subtitle">
+            Machine Learning model deployed with Flask
+        </p>
+
+        <!-- Prediction Form -->
+        <form id="predictForm">
+            <div class="grid">
+
+                <div>
+                    <label>Longitude</label>
+                    <input type="number" step="0.01" name="longitude" placeholder="-122.23" required>
+                </div>
+
+                <div>
+                    <label>Latitude</label>
+                    <input type="number" step="0.01" name="latitude" placeholder="37.88" required>
+                </div>
+
+                <div>
+                    <label>Housing Median Age</label>
+                    <input type="number" min="0" max="100" name="housing_median_age" placeholder="25" required>
+                </div>
+
+                <div>
+                    <label>Total Rooms</label>
+                    <input type="number" min="1" name="total_rooms" placeholder="1500" required>
+                </div>
+
+                <div>
+                    <label>Total Bedrooms</label>
+                    <input type="number" min="1" name="total_bedrooms" placeholder="300" required>
+                </div>
+
+                <div>
+                    <label>Population</label>
+                    <input type="number" min="1" name="population" placeholder="1200" required>
+                </div>
+
+                <div>
+                    <label>Households</label>
+                    <input type="number" min="1" name="households" placeholder="400" required>
+                </div>
+
+                <div>
+                    <label>Median Income</label>
+                    <input type="number" step="0.1" min="0" max="20" name="median_income" placeholder="3.5" required>
+                </div>
+
+                <div class="full">
+                    <label>Ocean Proximity</label>
+                    <select name="ocean_proximity" required>
+                        <option value="INLAND">INLAND</option>
+                        <option value="<1H OCEAN">&lt;1H OCEAN</option>
+                        <option value="NEAR OCEAN">NEAR OCEAN</option>
+                        <option value="NEAR BAY">NEAR BAY</option>
+                        <option value="ISLAND">ISLAND</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" id="predictBtn">Predict Price</button>
+        </form>
+
+        <!-- Result -->
+        <div id="resultBox" class="result" style="display:none;"></div>
+
+    </div>
+
+    <!-- ===============================
+         Theme Toggle Script
+    ================================ -->
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const toggleBtn = document.getElementById("themeToggle");
+
+        toggleBtn.addEventListener("click", () => {
+            document.body.classList.toggle("light");
+
+            toggleBtn.textContent =
+                document.body.classList.contains("light") ? "☀️" : "🌙";
+        });
+    });
+    </script>
+
+    <!-- ===============================
+         Prediction AJAX Script
+    ================================ -->
+    <script>
+    document.getElementById("predictForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const btn = document.getElementById("predictBtn");
+        const resultBox = document.getElementById("resultBox");
+
+        btn.innerText = "Predicting...";
+        btn.disabled = true;
+
+        const formData = new FormData(this);
+
+        try {
+            const response = await fetch("/predict", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                resultBox.style.display = "block";
+                resultBox.className = "result success";
+                resultBox.innerText =
+                    "Predicted Price (USD): $ " + data.prediction.toLocaleString();
+            } else {
+                resultBox.style.display = "block";
+                resultBox.className = "result error";
+                resultBox.innerText = "Error: " + data.error;
+            }
+
+        } catch (err) {
+            resultBox.style.display = "block";
+            resultBox.className = "result error";
+            resultBox.innerText = "Server error. Please try again.";
+        }
+
+        btn.innerText = "Predict Price";
+        btn.disabled = false;
+    });
+    </script>
+
+</body>
+</html>
